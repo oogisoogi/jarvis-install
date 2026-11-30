@@ -182,8 +182,8 @@ $CysDisplayName = 'cysr'
 # 0.3.49(2026-11-25): cysr 1.1.19 핀(발행 2026-11-25 · 값 = 공개 릴리스 v1.1.19 SHA256SUMS.txt(그 파일 자신의 sha256 = c41c6ff3f51203f4b877df4dee795fc5721610c69e30e9fce30f19d9d3086125 · 1162 B · 13행) 줄과 바이트 일치) · 코드 변경 0 — 핀 값과 판번만
 # 0.3.50(2026-11-26 · 후보): 가림 v3 이식 + 미발행 r13 고침 편입(r13/scrub-v3-port 에서 「0.3.46(2026-11-15)」로 적혔던 판 — 공개된 적 없음 · 라이브 0.3.46(11-22)과 다른 판): 11-15 적대 검토 확정 지적 수리(사용자 PATH 값 종류 유지 · 설정 파일 바꿔 끼우기 · trust-seed 합치기 · J-RM-01 정상 갈래 · 함수형 원격 명령 · 글자 첨부 지우기 · 폴링 출처 헤더) + 윈도우 10 미만 맨 앞 멈춤 · 가림 v3 · 사람이 멈춘 대기 끝 = info 표식
 #   0.3.50 에 함께 든 것: 윈 [3/10] 90초 첫 점검·「다시 실행하지 마십시오」·대기 하트비트 표지(50267f8) · 윈 관리자 창 설치에서도 [9/10] 앱 창을 일반 권한으로(1d078f1) · [9/10] 데몬 자동 복원이 끝나기를 기다린 뒤 master 자리(맥 76a1231 · 윈 3cc4031)
-#   핀 = cysr 1.1.20(발행 2026-11-26 · 값 = 공개 릴리스 v1.1.20 SHA256SUMS.txt(그 파일 자신의 sha256 = 2659189a094d8b42a90b359c421acbe6bd5fb2a9dfd0f4f3072ca3419739ba06) 줄과 바이트 일치 · 같은 값 = 묶음 2a pin1120.py)
-$CysVersion     = '1.1.20'
+#   핀 = cysr 1.1.21(발행 2026-11-30 · 값 = 공개 릴리스 v1.1.21 SHA256SUMS.txt(그 파일 자신의 sha256 = ff96e373fe69e41a9bcd5a487c608e0a68d7ae34c051694df5efdfe18e642ce0) 줄과 바이트 일치 · 같은 값 = 묶음 2a pin1121.py)
+$CysVersion     = '1.1.21'
 $CysDownloadDir = "https://github.com/oogisoogi/cys-ro/releases/download/v${CysVersion}/"
 # ✅아래 세 값 = v1.1.6 재절단 드래프트 릴리스(2026-09-26 · 릴리스 id 396787705 · 대상 커밋 76d2b5e9) 의 자산에서 **실측으로 채웠다**(첫 절단 값(a8ab563b · 140837194 · 릴리스 id 396500235)을 대신한다).
 #   출처 = 릴리스 SHA256SUMS.txt(그 파일 자신의 sha256 = ca54d259b460340f33541181b1711e0183e036dc6a1c3110771480c2496b4ff2 · 1157 B · 13행 · 재절단 드래프트 자산) · 크기·지문은 릴리스 API 자산 digest·SUMS 줄·인증 받기 실물 sha256 과 대조(3/3 일치).
@@ -195,8 +195,8 @@ $CysDownloadDir = "https://github.com/oogisoogi/cys-ro/releases/download/v${CysV
 #   `${CysVersion}` 를 그대로 두는 것이 정본이다 — 판을 올릴 때 이름이 함께 따라 오르고, 뮤턴트 M508 이 그 따라오름을 잰다.
 #   지금 값은 풀면 cysr_1.1.6_x64-setup.exe = 릴리스 자산 이름과 글자 그대로 같다.
 $CysWinFile     = "cysr_${CysVersion}_x64-setup.exe"
-$CysWinBytes    = 159094396
-$CysWinSha256   = 'b27fcffff778a9d5b25fec102be9e71efd9dd739d12afffeff4ce31e28b28630'   # 릴리스 v1.1.20 SHA256SUMS.txt 의 그 줄과 바이트 일치(tests/win-pin-release.sh 가 릴리스를 때려 다시 잰다)
+$CysWinBytes    = 159147076
+$CysWinSha256   = '21bdf4433fd922130903fb4b1d22e7480976487f662840e9af431b7f20a4065c'   # 릴리스 v1.1.21 SHA256SUMS.txt 의 그 줄과 바이트 일치(tests/win-pin-release.sh 가 릴리스를 때려 다시 잰다)
 $CysDownloadUrl = $CysDownloadDir + $CysWinFile
 
 $LoginPollInterval = 2     # 초 — 승인 프로세스가 끝난 뒤 로그인을 다시 확인하는 간격
@@ -5980,7 +5980,7 @@ function Step-Fleet {
 #   글자 칸은 `\z` 로 끝을 못박아 다시 만든다. 이름·글자·판본 비교는 대소문자를 가르는 -ceq·-cmatch·-ccontains 만 쓴다.
 # ⚠PowerShell 은 `'true' -eq $true` 를 참으로 본다 ⇒ 칸마다 **형(type)을 먼저** 본다.
 # ⚠이 절은 맥에서 PowerShell 없이 **정적 검사 + 맥판과의 대조**로만 증명했다 — 윈도우 실기가 필요한 축은 내부 문서.
-$InstallerVersion       = '0.3.50'   # 보고의 installer_version · $BootstrapVersion 은 화면 머리글 용도 그대로(보내지 않는다)
+$InstallerVersion       = '0.3.51'   # 보고의 installer_version · $BootstrapVersion 은 화면 머리글 용도 그대로(보내지 않는다)
 # 0.3.36: JARVIS_HELP_API_URL = CI·흉내가 도움 보고를 로컬로 돌리는 손잡이(맥 짝 · 사람이 쓰는 길이 아니다 · 없으면 종전 주소 — tests/help-url-lever.sh).
 $HelpApiUrl             = if ($env:JARVIS_HELP_API_URL) { [string]$env:JARVIS_HELP_API_URL } else { 'https://jarvis-install.godmeyou.kr' }
 # 🔴0.3.36(이종 검토): 시험용 함수 묶음은 도움 보고(/api/help)·닫기도 라이브로 못 보낸다(맥 HELP_API_URL 짝) — 가짜 서버는 읽은 뒤 덮어쓴다.

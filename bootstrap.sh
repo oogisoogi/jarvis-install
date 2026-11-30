@@ -154,13 +154,13 @@ CYS_DISPLAY_NAME="cysr"
 # 0.3.49(2026-11-25): cysr 1.1.19 핀(발행 2026-11-25 · 값 = 공개 릴리스 v1.1.19 SHA256SUMS.txt(그 파일 자신의 sha256 = c41c6ff3f51203f4b877df4dee795fc5721610c69e30e9fce30f19d9d3086125 · 1162 B · 13행) 줄과 바이트 일치) · 코드 변경 0 — 핀 값과 판번만
 # 0.3.50(2026-11-26 · 후보): 가림 v3 이식 + 미발행 r13 고침 편입(r13/scrub-v3-port 에서 「0.3.46(2026-11-15)」로 적혔던 판 — 공개된 적 없음 · 라이브 0.3.46(11-22)과 다른 판): 11-15 적대 검토 확정 지적 수리 중 맥 몫(글자 첨부 지우기 · 폴링 출처 헤더) · 가림 v3 · 사람이 멈춘 대기 끝 = info 표식
 #   0.3.50 에 함께 든 것: 윈 [3/10] 90초 첫 점검·「다시 실행하지 마십시오」·대기 하트비트 표지(50267f8) · 윈 관리자 창 설치에서도 [9/10] 앱 창을 일반 권한으로(1d078f1) · [9/10] 데몬 자동 복원이 끝나기를 기다린 뒤 master 자리(맥 76a1231 · 윈 3cc4031)
-#   핀 = cysr 1.1.20(발행 2026-11-26 · 값 = 공개 릴리스 v1.1.20 SHA256SUMS.txt(그 파일 자신의 sha256 = 2659189a094d8b42a90b359c421acbe6bd5fb2a9dfd0f4f3072ca3419739ba06) 줄과 바이트 일치 · 같은 값 = 묶음 2a pin1120.py)
-CYS_FORK_VERSION="1.1.20"
+#   핀 = cysr 1.1.21(발행 2026-11-30 · 값 = 공개 릴리스 v1.1.21 SHA256SUMS.txt(그 파일 자신의 sha256 = ff96e373fe69e41a9bcd5a487c608e0a68d7ae34c051694df5efdfe18e642ce0) 줄과 바이트 일치 · 같은 값 = 묶음 2a pin1121.py)
+CYS_FORK_VERSION="1.1.21"
 CYS_FORK_DIR="https://github.com/oogisoogi/cys-ro/releases/download/v${CYS_FORK_VERSION}/"
 # 1.0.1 부터 zip 최상위 = cysr.app(안의 실행 파일 = Contents/MacOS/cys · cys-app · cysd · CFBundleName cysr · 로컬 빌드 실측 2026-09-16).
 CYS_FORK_FILE="cysr-macos-arm64-v${CYS_FORK_VERSION}.zip"
-# ✅아래 크기·지문·CDHash = **v1.1.20 발행 zip** 의 값이다(2026-11-26 공개 · 태그 런 release 45761253887 · 1.1.16 값(0ca89183 · 225831620)을 대신한다).
-#   출처 = 릴리스 v1.1.20 의 SHA256SUMS.txt(그 파일 자신의 sha256 = 2659189a094d8b42a90b359c421acbe6bd5fb2a9dfd0f4f3072ca3419739ba06 · 1162 B · 13행 · tests/mac-pin-release.sh 로 대조) · (이전 기록 · 1.1.16) 릴리스 v1.1.16 의 SHA256SUMS.txt(그 파일 자신의 sha256 = 695812842dc4cf18181761c02be09fa02f508f4215b87c64e578e02a4d6667b7 · 1162 B · 13행) — 지문·파일 이름은 그 줄과 바이트 일치,
+# ✅아래 크기·지문·CDHash = **v1.1.21 발행 zip** 의 값이다(2026-11-30 공개 · 태그 런 release 46105021555 · 1.1.16 값(0ca89183 · 225831620)을 대신한다).
+#   출처 = 릴리스 v1.1.21 의 SHA256SUMS.txt(그 파일 자신의 sha256 = ff96e373fe69e41a9bcd5a487c608e0a68d7ae34c051694df5efdfe18e642ce0 · 1162 B · 13행 · tests/mac-pin-release.sh 로 대조) · (이전 기록 · 1.1.16) 릴리스 v1.1.16 의 SHA256SUMS.txt(그 파일 자신의 sha256 = 695812842dc4cf18181761c02be09fa02f508f4215b87c64e578e02a4d6667b7 · 1162 B · 13행) — 지문·파일 이름은 그 줄과 바이트 일치,
 #         크기는 릴리스 zip 의 크기, CDHash 는 발행 zip 을 풀어(ditto -x -k) codesign -dvvv 로 잰 값. 세 값 모두 tests/mac-pin-release.sh 가 릴리스를 때려 다시 잰다.
 #   (이전 기록 · 1.1.6) **v1.1.6 재절단 드래프트(릴리스 id 396787705 · 대상 커밋 76d2b5e9)** 의 zip 에서 실측(2026-09-26 · 1.1.5 값(71e285ea · 207818466)을 대신했다).
 #   (이전 기록 · 1.1.6 출처) 릴리스 v1.1.6 의 SHA256SUMS.txt(그 파일 자신의 sha256 = ca54d259b460340f33541181b1711e0183e036dc6a1c3110771480c2496b4ff2 · 1157 B · 13행 · 재절단 드래프트 자산)와
@@ -170,16 +170,16 @@ CYS_FORK_FILE="cysr-macos-arm64-v${CYS_FORK_VERSION}.zip"
 #         발행 자산 zip 실물(arm64·x64 · gh release download) — 크기·sha256 은 파일에서 셌고(릴리스 API digest·SUMS 줄과 3/3 일치), CDHash 는 풀어서(ditto -x -k) codesign -dvvv 로 쟀다(지시값 6/6 일치).
 #   ⚠태그가 옮겨지면 이 값도 함께 바뀐다(v1.1.0 라운드에만 네 번 옮겨졌다) — 값을 문서에 복제하지 말고 발행 자산에서 다시 재라.
 #   CDHash 는 **발행된 그 zip** 을 풀어(ditto -x -k) `codesign -dvvv` 로 쟀다(서명 = cys-local · zip 최상위 = cysr.app 하나).
-CYS_FORK_BYTES="225901947"
-CYS_FORK_SHA256="19d20dd6de77a7a8d7905f93d2b524cc52e85a388e821f6a99b91dee28eb751b"
+CYS_FORK_BYTES="226138850"
+CYS_FORK_SHA256="efd00252349c122169c9c62a41ec464b5455c9877d57826b53465337b757d540"
 # 설치된 프로그램이 「바로 이 판」인가를 가르는 값. 판본 숫자는 원작자 판도 같은 숫자를 쓸 수 있어서
 #   숫자만 보면 **원작자 판을 우리 판으로 읽고 건너뛴다**(어제 원작자 판을 깐 맥이 그대로 남는다).
-CYS_FORK_CDHASH="1bc49a9ea41d5e5dd3c4c62436d5dcc3168653af"
+CYS_FORK_CDHASH="c44e91feb49752c60f1d12d77e7a448775a873fc"
 
 # ★★인텔(x86_64) 맥 핀 — v1.1 부터 우리 판이 인텔 맥도 덮는다 (2026-09-20).
 #   까닭: v1.0.2 까지 우리 맥 자산은 arm64 하나뿐이라 **인텔 맥만 원작자 판으로 갈라졌다**. 같은 날 같은 방에서
 #     두 참가자가 서로 다른 cys 를 쓰는 일이 실제로 있었다(2026-09-15 전환 주석의 그 사유) — 그 갈림을 여기서 닫는다.
-#   ✅아래 값은 **v1.1.20 발행 x64 zip** 의 값이다(2026-11-26 공개 · 태그 런 release 45761253887 · 지문·파일 이름 = 릴리스 SHA256SUMS.txt 의 그 줄 · 크기 = 릴리스 zip 크기 — tests/mac-pin-x64-release.sh 가 릴리스를 때려 다시 잰다).
+#   ✅아래 값은 **v1.1.21 발행 x64 zip** 의 값이다(2026-11-30 공개 · 태그 런 release 46105021555 · 지문·파일 이름 = 릴리스 SHA256SUMS.txt 의 그 줄 · 크기 = 릴리스 zip 크기 — tests/mac-pin-x64-release.sh 가 릴리스를 때려 다시 잰다).
 #     CDHash 는 발행 zip 을 풀어 codesign -dvvv 로 잰 값이다(그 시험은 모양만 본다 — zip 약 230MB 를 받아야 해서 · 값을 바꿀 때는 풀어서 다시 잰다).
 #     (이전 기록) v1.1.6 재절단 x64 드래프트 zip 에서 실측(2026-09-26 · 릴리스 id 396787705 · 대상 커밋 76d2b5e9 · 1.1.5 값(45b629ff · 215440455)을 대신했다).
 #     (이전 기록) v1.1.5 x64 발행 zip 에서 실측(2026-09-24 · 11차 재핀 · 11차 절단 태그 커밋 526325bf · Mach-O thin x86_64 · 서명 cys-local).
@@ -187,9 +187,9 @@ CYS_FORK_CDHASH="1bc49a9ea41d5e5dd3c4c62436d5dcc3168653af"
 #   ⛔자리표가 남아 있는 동안 인텔 맥은 **원작자 판으로 돌아가지 않고 멈춘다**(cys_fork_x64_pin_ready · step_download_cys 머리).
 #     조용히 원작자 판을 깔면 이 바꿈이 없애려던 그 갈림이 그대로 되살아난다 — 말없이 다른 판을 까느니 멈춰서 말하는 쪽을 고른다.
 CYS_FORK_X64_FILE="cysr-macos-x64-v${CYS_FORK_VERSION}.zip"
-CYS_FORK_X64_BYTES="233992265"
-CYS_FORK_X64_SHA256="1f097d2ec0ac13e94b19ea9895e1de534826619b3d0e4a5f4101d3b6017d545f"
-CYS_FORK_X64_CDHASH="6183f7fec10c8fa617ad0216f393d63d0b1b93a3"
+CYS_FORK_X64_BYTES="234236091"
+CYS_FORK_X64_SHA256="2b1c7c6f8126db1067100e17a51de107053fd36990d2d1c86da20d891894dd5f"
+CYS_FORK_X64_CDHASH="6fa4e8e27e289e42e3702008cf70e7bb55f364ff"
 # 저희 판이 놓이는 자리 = /Applications/cysr.app · 옛 이름 자리 = /Applications/cys.app(0.14.x·1.0.0 이 깔린 자리 · 원작자 판도 이 이름).
 CYS_FORK_APP="/Applications/cysr.app"
 CYS_OLD_APP="/Applications/cys.app"
@@ -5421,7 +5421,7 @@ raise_cys_app_window() {
 # ★언제 도는가 = 자비스를 깨우기 **전에** 진단 코드를 남기고 멈춘 끝. 자비스를 깨운 뒤에는 돌지 않는다
 #   (자비스가 이 창을 넘겨받으므로 두 쪽이 한 화면에 섞이지 않게).
 # ⚠JSON·재검사·스크럽은 macOS 기본 `osascript`(JavaScript)가 한다 — 깨끗한 맥에는 jq·python 이 없다.
-INSTALLER_VERSION="0.3.50"      # 보고의 installer_version · BOOTSTRAP_VERSION 은 화면 머리글 용도 그대로(보내지 않는다)
+INSTALLER_VERSION="0.3.51"      # 보고의 installer_version · BOOTSTRAP_VERSION 은 화면 머리글 용도 그대로(보내지 않는다)
 # 0.3.36: JARVIS_HELP_API_URL = CI·흉내가 도움 보고를 로컬로 돌리는 손잡이(JARVIS_PROGRESS_URL 과 같은 모양 · 사람이 쓰는 길이 아니다 ·
 #   없으면 종전 주소 그대로 — tests/help-url-lever.sh 가 잰다). CI(reinstall-matrix.yml)의 full 부분 설치가 라이브 도움 채널로 가던 길을 막는다.
 HELP_API_URL="${JARVIS_HELP_API_URL:-https://jarvis-install.godmeyou.kr}"
