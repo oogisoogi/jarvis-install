@@ -1328,10 +1328,13 @@ net_cause() {
   local probe ours theirs
   command -v curl >/dev/null 2>&1 || { printf 'unknown'; return 0; }
   probe="curl -sS -m 6 -o /dev/null -I"
+  local trc=0
   ours=1; theirs=1
   $probe "$JARVIS_SITE_URL"   >/dev/null 2>&1 || ours=0
-  $probe "$CLAUDE_INSTALL_URL" >/dev/null 2>&1 || theirs=0
+  $probe "$CLAUDE_INSTALL_URL" >/dev/null 2>&1 || { trc=$?; theirs=0; }
   if [ "$ours" = "1" ] && [ "$theirs" = "1" ]; then printf 'fine';   return 0; fi
+  # 0.3.53(윈판 Get-NetCause 짝 · 도움 73K4PQZN): curl 60 = 서버는 답했는데 이 컴퓨터가 인증서를 못 믿음 — 「응답 없음」이 아니다
+  if [ "$ours" = "1" ] && [ "$theirs" = "0" ] && [ "$trc" = "60" ]; then printf 'trust'; return 0; fi
   if [ "$ours" = "1" ] && [ "$theirs" = "0" ]; then printf 'theirs'; return 0; fi
   if [ "$ours" = "0" ] && [ "$theirs" = "1" ]; then printf 'ours';   return 0; fi
   # 둘 다 안 된다 — 망 자체가 없는가, 아니면 두 곳이 함께 안 되는 드문 경우인가.
@@ -1346,6 +1349,7 @@ net_cause_words() {   # 원인 → 사람에게 하는 말 조각
     none)   printf '인터넷 연결이 없어서' ;;
     ours)   printf '우리 서버가 응답하지 않아서' ;;
     theirs) printf '설치 파일을 받는 바깥 서버가 응답하지 않아서' ;;
+    trust)  printf '이 컴퓨터가 설치 파일 서버의 인증서를 믿지 못해서(서버는 답합니다)' ;;
     fine)   printf '연결은 되는데 이 단계가 진행되지 않아서' ;;
     *)      printf '연결 상태를 확인하지 못해서' ;;
   esac
@@ -1356,6 +1360,7 @@ net_cause_code() {    # 원인 → 진단 코드
     none)   printf 'J-NET-01' ;;
     ours)   printf 'J-NET-02' ;;
     theirs) printf 'J-NET-03' ;;
+    trust)  printf 'J-NET-05' ;;
     *)      printf 'J-UNK-00' ;;
   esac
 }
@@ -1368,11 +1373,18 @@ net_cause_code() {    # 원인 → 진단 코드
 #   더해, 다시 해 보는 명령 자체가 걸린 시간(받기 한 번에 최대 900초)을 빼먹었다 — 화면은 「N분 지남」인데
 #   실제로는 몇 시간을 기다릴 수 있었다. 상한(30분)과 화면의 분 수가 같은 벽시계를 본다.
 wait_for_connection() {
-  local tag="$1" cmd="$2" waited=0 start cause words
+  local tag="$1" cmd="$2" waited=0 start cause words beat=-60
   start="$(date +%s)"
   while [ "$waited" -lt "$NET_WAIT_TIMEOUT" ]; do
     cause="$(net_cause)"
     words="$(net_cause_words "$cause")"
+    # 0.3.53(윈판 Wait-ForConnection 짝): 기다리는 동안에도 1분마다 「대기」 진행 신호(원인 이름과 함께) · 신뢰 실패는 기다리지 않고 멈춘다
+    if [ $((waited - beat)) -ge 60 ]; then beat="$waited"; progress_send "$(current_step)" wait "$waited" "net=$cause"; fi
+    if [ "$cause" = "trust" ]; then
+      say "$tag ${words} 진행할 수 없습니다. 이것은 기다려서 풀리는 일이 아니라 여기서 멈춥니다."
+      jcode "$(net_cause_code "$cause")" "${words} 진행하지 못했습니다"
+      return 1
+    fi
     say "$tag 현재 ${words} 진행할 수 없습니다. 다시 연결이 되면 이어서 진행하겠습니다."
     say "     창을 닫지 말고 기다려 주십시오. 다른 작업을 하셔도 괜찮습니다."
     say "     ($(( waited / 60 ))분 지남 · 최대 $(( NET_WAIT_TIMEOUT / 60 ))분 · ${NET_WAIT_INTERVAL}초마다 다시 해 봅니다)"
@@ -1413,6 +1425,7 @@ help_way_lines() {   # help_way_lines <코드> — 두 번째 방법 줄들(정�
     J-NET-01)   printf '%s\n' '휴대폰 핫스팟 같은 다른 인터넷에 연결하신 뒤 다시 실행해 주십시오.' ;;
     J-NET-02)   printf '%s\n' '10분쯤 뒤에 다시 실행해 주십시오.' '휴대폰 핫스팟 같은 다른 인터넷으로 바꿔 보셔도 됩니다.' ;;
     J-NET-03)   printf '%s\n' '회사·학교 망은 바깥 서버를 막아 둔 경우가 있습니다.' '휴대폰 핫스팟 같은 다른 인터넷으로 연결하신 뒤 다시 실행해 주십시오.' ;;
+    J-NET-05)   printf '%s\n' '이 컴퓨터가 설치 파일 서버의 인증서를 믿지 못했습니다.' '다시 실행하시고 「보안 경고」 창이 뜨면' '이름이 ISRG Root X1 인지 보신 뒤 [예] 를 눌러 주십시오.' '창이 뜨지 않으면 휴대폰 핫스팟 같은 다른 인터넷으로' '연결하신 뒤 다시 실행해 주십시오.' ;;
     J-PATH-01)  printf '%s\n' '컴퓨터를 한 번 다시 시작하신 뒤 새 창에서 다시 실행해 주십시오.' ;;
     J-INST-01)  printf '%s\n' '열려 있는 설치 창을 모두 닫고 컴퓨터를 한 번 다시 시작하신 뒤,' '새 창에서 다시 실행해 주십시오.' ;;
     J-LOGIN-01) printf '%s\n' '브라우저가 뜨지 않았거나 다른 브라우저에 로그인돼 있으면,' \
@@ -2455,6 +2468,15 @@ step_install_claude() {
   if [ "$rc" -ne 0 ]; then
     # 여기서 곧바로 끝내지 않는다 — 못 나가는 까닭이 잠깐일 수 있다. 원인을 갈라 말하고 기다린다.
     say "[2/10] 설치기를 받지 못했습니다 (종료 코드 $rc)."
+    # 0.3.53(윈판 [2/10] directTrust 짝): claude.ai 와 안전 연결만 못 맺었으면 기다리기 전에 같은 공식 파일을
+    #   다른 공식 자리(downloads.claude.ai)에서 직접 받아 확인값 대조 뒤 이어 간다. 안 되면 종전 길 그대로.
+    if [ ! -x "$HOME/.local/bin/claude" ] && claude_tls_trust_fail; then
+      log "J-NET-04 pre: tls-trust probe=$INSTALL_URL_PROBE -> install direct"
+      say "[2/10] 이 인터넷에서 claude.ai 와 안전한 연결을 맺지 못했습니다 — 같은 공식 파일을 클로드의 다른 공식 자리(downloads.claude.ai)에서 직접 받아 이어 갑니다(확인값 대조)."
+      if install_claude_direct; then direct=1; rc=0; log "J-NET-04 pre: install direct result=True"; else log "J-NET-04 pre: install direct result=False"; fi
+    fi
+  fi
+  if [ "$rc" -ne 0 ]; then
     if wait_for_connection "[2/10]" '( set -o pipefail; curl -fsSL --max-time 600 "$CLAUDE_INSTALL_URL" | bash -s "$CLAUDE_CHANNEL" )'; then
       rc=0
     elif [ ! -x "$HOME/.local/bin/claude" ] && claude_tls_trust_fail; then
@@ -3333,7 +3355,21 @@ step_download_cys() {
     # 🔴0.3.36 F12: 멈춘 받기는 1분 안에 돌려받는다 — 초당 1KB 아래로 60초가 이어지면(--speed-limit/--speed-time) ·
     #   연결 맺기 자체는 20초(--connect-timeout). 앞 판은 전체 상한(900초)만 있어, 흐름이 멎은 받기가
     #   말 없이 최대 15분을 붙들었다. 다시 해 보는 명령(아래 wait_for_connection)도 같은 옵션을 쓴다.
-    if ! curl -fsSL --max-time 900 --connect-timeout 20 --speed-limit 1024 --speed-time 60 "$CYS_DOWNLOAD_URL" -o "$dst"; then
+    local dlrc=0
+    curl -fsSL --max-time 900 --connect-timeout 20 --speed-limit 1024 --speed-time 60 "$CYS_DOWNLOAD_URL" -o "$dst" || dlrc=$?
+    if [ "$dlrc" -ne 0 ]; then
+      # 0.3.53(윈판 [5/10] 신뢰 실패 갈래 짝 · 도움 K3JSZXRF·73K4PQZN): curl 60 = 이 컴퓨터가 받는 자리의 인증서를 못 믿는다 —
+      #   기다려서 풀리지 않으므로 30분을 붙들지 않는다. 맥은 뿌리 인증서를 넣지 않는다(macOS 10.12.1 부터 ISRG Root X1 이
+      #   시스템 루트에 들어 있다 · 우리 설치기 지원 판은 그 위) ⇒ 맥에서 이 모양 = 망·보안 프로그램의 바꿔치기이거나 시스템 인증서 고장.
+      if [ "$dlrc" = "60" ]; then
+        rm -f "$dst"
+        say "[5/10] 이 컴퓨터가 설치 파일 서버의 인증서를 믿지 못해 받지 못했습니다 (서버는 답합니다 · curl 60)."
+        say "     받으려던 곳 = $CYS_DOWNLOAD_URL"
+        log "J-NET-05 by: curl 60"
+        jcode "J-NET-05" "이 컴퓨터가 설치 파일 서버의 인증서를 믿지 못해 받지 못했습니다"
+        next_rerun "회사·학교 망이나 보안 프로그램이 안전 연결을 바꿔치기할 때 이렇게 됩니다. 휴대폰 핫스팟 같은 다른 인터넷으로 연결하신 뒤 아래 「다시 하시는 법」대로 다시 실행해 주십시오."
+        return 5
+      fi
       # 🔴먼저 **까닭을 가른다**. 받을 자리가 「그런 파일 없다」고 답했으면 기다릴 일이 아니다.
       #   ⚠**404·410 만** 이 갈래다. 5xx(자리는 살아 있는데 잠시 탈이 난 것)도, 물어보지도 못한
       #     `000`(망 쪽)도 **여전히 기다리는 쪽**이다 — 새 갈래가 그 길까지 삼키면 안 된다.
@@ -5421,7 +5457,7 @@ raise_cys_app_window() {
 # ★언제 도는가 = 자비스를 깨우기 **전에** 진단 코드를 남기고 멈춘 끝. 자비스를 깨운 뒤에는 돌지 않는다
 #   (자비스가 이 창을 넘겨받으므로 두 쪽이 한 화면에 섞이지 않게).
 # ⚠JSON·재검사·스크럽은 macOS 기본 `osascript`(JavaScript)가 한다 — 깨끗한 맥에는 jq·python 이 없다.
-INSTALLER_VERSION="0.3.52"      # 보고의 installer_version · BOOTSTRAP_VERSION 은 화면 머리글 용도 그대로(보내지 않는다)
+INSTALLER_VERSION="0.3.53"      # 보고의 installer_version · BOOTSTRAP_VERSION 은 화면 머리글 용도 그대로(보내지 않는다)
 # 0.3.36: JARVIS_HELP_API_URL = CI·흉내가 도움 보고를 로컬로 돌리는 손잡이(JARVIS_PROGRESS_URL 과 같은 모양 · 사람이 쓰는 길이 아니다 ·
 #   없으면 종전 주소 그대로 — tests/help-url-lever.sh 가 잰다). CI(reinstall-matrix.yml)의 full 부분 설치가 라이브 도움 채널로 가던 길을 막는다.
 HELP_API_URL="${JARVIS_HELP_API_URL:-https://jarvis-install.godmeyou.kr}"

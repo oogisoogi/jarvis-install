@@ -183,6 +183,7 @@ $CysDisplayName = 'cysr'
 # 0.3.50(2026-11-26 · 후보): 가림 v3 이식 + 미발행 r13 고침 편입(r13/scrub-v3-port 에서 「0.3.46(2026-11-15)」로 적혔던 판 — 공개된 적 없음 · 라이브 0.3.46(11-22)과 다른 판): 11-15 적대 검토 확정 지적 수리(사용자 PATH 값 종류 유지 · 설정 파일 바꿔 끼우기 · trust-seed 합치기 · J-RM-01 정상 갈래 · 함수형 원격 명령 · 글자 첨부 지우기 · 폴링 출처 헤더) + 윈도우 10 미만 맨 앞 멈춤 · 가림 v3 · 사람이 멈춘 대기 끝 = info 표식
 #   0.3.50 에 함께 든 것: 윈 [3/10] 90초 첫 점검·「다시 실행하지 마십시오」·대기 하트비트 표지(50267f8) · 윈 관리자 창 설치에서도 [9/10] 앱 창을 일반 권한으로(1d078f1) · [9/10] 데몬 자동 복원이 끝나기를 기다린 뒤 master 자리(맥 76a1231 · 윈 3cc4031)
 #   핀 = cysr 1.1.22(발행 2026-12-13 · 값 = 공개 릴리스 v1.1.22 SHA256SUMS.txt(그 파일 자신의 sha256 = 020a8df22d579d5e19a24b3a684da16ec10d2fdec32e963351ae1352e0abfd2b) 줄과 바이트 일치 · 같은 값 = 묶음 2a pin1122.py)
+# 0.3.53(2026-12-16 · 도움 K3JSZXRF·73K4PQZN): 핀 그대로(cysr 1.1.22) — 인증서 신뢰 실패 갈래(J-NET-05 · [5/10] ISRG Root X1 사용자 저장소 넣기 · [2/10] downloads.claude.ai 직접 받기 · 연결 대기 하트비트)
 $CysVersion     = '1.1.22'
 $CysDownloadDir = "https://github.com/oogisoogi/cys-ro/releases/download/v${CysVersion}/"
 # ✅아래 세 값 = v1.1.6 재절단 드래프트 릴리스(2026-09-26 · 릴리스 id 396787705 · 대상 커밋 76d2b5e9) 의 자산에서 **실측으로 채웠다**(첫 절단 값(a8ab563b · 140837194 · 릴리스 id 396500235)을 대신한다).
@@ -598,6 +599,225 @@ function Write-JCode($code, $desc) {
     Send-EvidenceOnce 'fail'   # v0.3.18 — 실패 증거(설치 창 끝부분 · 마스킹 뒤)
 }
 
+# ── 안전 연결 신뢰 실패 가르기 · Let's Encrypt 뿌리 인증서 넣기 (0.3.53 · 도움 K3JSZXRF·73K4PQZN 2026-12-16) ──
+# 🔴실사례(사무실 윈도우 10 19041 · 표준 계정): claude.ai 와 github 파일 서버(release-assets.githubusercontent.com) 두 곳만
+#   「트러스트 관계를 설정할 수 없습니다」였고, github.com(Sectigo)·downloads.claude.ai·우리 서버(Google→GlobalSign)는 정상이었다.
+#   실패한 두 곳은 모두 Let's Encrypt 사슬(맨 위 = ISRG Root X1)이다 — 그 기기 인증서 저장소에 ISRG Root X1 이 없는 모양이다.
+#   앞 판은 이것을 [5/10] 에서 「바깥 서버가 응답하지 않아서」라 부르며 30분을 기다렸다(기다려도 풀리지 않는 원인이다).
+# ⛔인증서 검사를 끄거나 건너뛰는 길은 없다 — 아래 확인 콜백은 OS 판정을 기록만 하고 그대로 돌려준다.
+# ⛔넣는 것은 ISRG Root X1 하나 · 지문 고정 · 이 사용자 저장소(CurrentUser\Root)만 · 윈도우 보안 경고 창은 사람이 누른다.
+#   넣지 않는 때 = 서버가 보낸 사슬이 **암호로** 이 X1 에 닿지 않음(가운데서 바꿔치기 · 발급자 글자는 위조할 수 있어 판정에 쓰지 않는다 — 교차 검토 1차 BLOCK)
+#   · 이미 믿는 저장소에 있음 · 믿지 않음 목록에 있음 · 사용자 루트를 정책이 막음 · 저장소·정책을 읽지 못함(모름 = 넣지 않음).
+$IsrgX1Thumb  = 'CABD2A79A1076A31F21D253635CB039D4329A5E8'
+$IsrgX1Sha256 = '96bcec06264976f37460779acf28c5a7cfe8a3c0aae11a8ffcee05c0bddf08c6'
+# 받는 곳 1 = 마이크로소프트 루트 자동 갱신이 쓰는 공식 자리(같은 파일) · 못 받으면 아래 같은 바이트(1391 B)를 쓴다.
+#   대조 2026-12-16(맥): ctldl 파일 = letsencrypt.org/certs/isrgrootx1.der = macOS 시스템 루트 — sha256 셋 다 위 값.
+$IsrgX1Url    = 'http://ctldl.windowsupdate.com/msdownload/update/v3/static/trustedr/en/CABD2A79A1076A31F21D253635CB039D4329A5E8.crt'
+$IsrgX1B64    = 'MIIFazCCA1OgAwIBAgIRAIIQz7DSQONZRGPgu2OCiwAwDQYJKoZIhvcNAQELBQAwTzELMAkGA1UEBhMCVVMxKTAnBgNVBAoTIEludGVybmV0IFNlY3VyaXR5IFJlc2VhcmNoIEdyb3VwMRUwEwYDVQQDEwxJU1JHIFJvb3QgWDEwHhcNMTUwNjA0MTEwNDM4WhcNMzUwNjA0MTEwNDM4WjBPMQswCQYDVQQGEwJVUzEpMCcGA1UEChMgSW50ZXJuZXQgU2VjdXJpdHkgUmVzZWFyY2ggR3JvdXAxFTATBgNVBAMTDElTUkcgUm9vdCBYMTCCAiIwDQYJKoZIhvcNAQEBBQADggIPADCCAgoCggIBAK3oJHP0FDfzm54rVygch77ct984kIxuPOZXoHj3dcKi/vVqbvYATyjb3miGbESTtrFj/RQSa78f0uoxmyF+0TM8ukj13Xnfs7j/EvEhmkvBioZxaUpmZmyPfjxwv60pIgbz5MDmgK7iS4+3mX6UA5/TR5d8mUgjU+g4rk8Kb4Mu0UlXjIB0ttov0DiNewNwIRt18jA8+o+u3dpjq+sWT8KOEUt+zwvo/7V3LvSye0rgTBIlDHCNAymg4VMk7BPZ7hm/ELNKjD+Jo2FR3qyHB5T0Y3HsLuJvW5iB4YlcNHlsdu87kGJ55tukmi8mxdAQ4Q7e2RCOFvu396j3x+UCB5iPNgiV5+I3lg02dZ77DnKxHZu8A/lJBdiB3QW0KtZB6awBdpUKD9jf1b0SHzUvKBds0pjBqAlkd25HN7rOrFleaJ1/ctaJxQZBKT5ZPt0m9STJEadao0xAH0ahmbWnOlFuhjuefXKnEgV4We0+UXgVCwOPjdAvBbI+e0ocS3MFEvzG6uBQE3xDk3SzynTnjh8BCNAw1FtxNrQHusEwMFxIt4I7mKZ9YIqioymCzLq9gwQbooMDQaHWBfEbwrbwqHyGO0aoSCqI3Haadr8faqU9GY/rOPNk3sgrDQoo//fb4hVC1CLQJ13hef4Y53CIrU7m2Ys6xt0nUW7/vGT1M0NPAgMBAAGjQjBAMA4GA1UdDwEB/wQEAwIBBjAPBgNVHRMBAf8EBTADAQH/MB0GA1UdDgQWBBR5tFnme7bl5AFzgAiIyBpY9umbbjANBgkqhkiG9w0BAQsFAAOCAgEAVR9YqbyyqFDQDLHYGmkgJykIrGF1XIpu+ILlaS/V9lZLubhzEFnTIZd+50xx+7LSYK05qAvqFyFWhfFQDlnrzuBZ6brJFe+GnY+EgPbk6ZGQ3BebYhtF8GaV0nxvwuo77x/Py9auJ/GpsMiu/X1+mvoiBOv/2X/qkSsisRcOj/KKNFtY2PwByVS5uCbMiogziUwthDyC3+6WVwW6LLv3xLfHTjuCvjHIInNzktHCgKQ5ORAzI4JMPJ+GslWYHb4phowim57iaztXOoJwTdwJx4nLCgdNbOhdjsnvzqvHu7UrTkXWStAmzOVyyghqpZXjFaH3pO3JLF+l+/+sKAIuvtd7u+Nxe5AW0wdeRlN8NwdCjNPElpzVmbUq4JUagEiuTDkHzsxHpFKVK7q4+63SM1N95R1NbdWhscdCb+ZAJzVcoyi3B43njTOQ5yOf+1CceWxG1bQVs5ZufpsMljq4Ui0/1lvh+wjChP4kqKOJ2qxq4RgqsahDYVvTH9w7jXbyLeiNdd8XM2w9U/t7y0Ff/9yi0GE44Za4rF2LN9d11TPAmRGunUHBcnWEvgJBQl9nJEiU0Zsnvgc/ubhPgXRR4Xq37Z0j4r7g1SgEEzwxA57demyPxgcYxn/eR44/KJ4EBs+lVDR3veyJm+kXQ99b21/+jh5Xos1AnX5iItreGCc='
+$TlsRootFixEnabled = $true    # 끄면 [le-root] 여도 넣지 않고 사실대로 멈춘다(운영 손잡이 · 사람이 쓰는 길이 아니다)
+$TlsRootFixState = ''         # 마지막 판정(환경 보고·기록용): added · present · disallowed · policy · intercept · net · declined · mismatch · failed · off
+# 안전 연결 실패가 **인증서 신뢰** 실패인가(프로토콜·암호 협상 실패와 가른다 · 교차 검토 1차 MAJOR — 예외 종류 이름만으로 세지 않는다)
+function Test-CertTrustFailText([string]$text) {
+    return ($text -match '트러스트 관계|trust relationship|TrustFailure|remote certificate is invalid|원격 인증서')
+}
+# 서버가 보낸 사슬이 고정한 ISRG Root X1 에 서명으로 닿는가 — 이 기계 저장소와 무관하게 X1 을 덧붙인 사슬을 따로 세워 본다.
+#   참 = 끝 인증서의 지문이 X1 이고 · 상태가 「뿌리를 믿지 않음」 말고는 없다(서명 불일치·기한 지남·폐기 등이 하나라도 있으면 거짓).
+function Test-ChainEndsAtIsrgX1($leaf, $certs) {
+    if ($null -eq $leaf) { return $false }
+    $ch = $null
+    try {
+        $x1 = New-Object System.Security.Cryptography.X509Certificates.X509Certificate2(, [Convert]::FromBase64String($IsrgX1B64))
+        if (($x1.Thumbprint -ne $IsrgX1Thumb) -or ((Get-Sha256Hex $x1.RawData) -cne $IsrgX1Sha256)) { return $false }
+        $ch = New-Object System.Security.Cryptography.X509Certificates.X509Chain($false)
+        $ch.ChainPolicy.RevocationMode = [System.Security.Cryptography.X509Certificates.X509RevocationMode]::NoCheck
+        $ch.ChainPolicy.VerificationFlags = [System.Security.Cryptography.X509Certificates.X509VerificationFlags]::AllowUnknownCertificateAuthority
+        [void]$ch.ChainPolicy.ExtraStore.Add($x1)
+        foreach ($c in @($certs)) { if ($c) { [void]$ch.ChainPolicy.ExtraStore.Add($c) } }
+        $built = $ch.Build($leaf)
+        $n = $ch.ChainElements.Count
+        if ((-not $built) -or ($n -lt 2)) { return $false }
+        $end = $ch.ChainElements[$n - 1].Certificate
+        if (($end.Thumbprint -ne $IsrgX1Thumb) -or ((Get-Sha256Hex $end.RawData) -cne $IsrgX1Sha256)) { return $false }   # 끝 = 고정한 X1 바이트 그대로(SHA-1 지문만 보지 않는다 · 교차 검토 2차)
+        $bad = @($ch.ChainStatus | Where-Object { ([string]$_.Status) -notin @('UntrustedRoot', 'NoError') })
+        foreach ($el in $ch.ChainElements) { $bad += @($el.ChainElementStatus | Where-Object { ([string]$_.Status) -notin @('UntrustedRoot', 'NoError') }) }
+        return ($bad.Count -eq 0)
+    } catch { return $false } finally { if ($ch) { try { $ch.Reset() } catch { } } }
+}
+# 한 주소에 안전 연결을 맺어 보고 OS 판정을 그대로 받는다. 돌려주는 것 = @{ kind; issuer; chain; msg }
+#   kind = ok · le-root(발급 = Let's Encrypt · 사슬을 못 믿음) · intercept(발급이 다른 곳 · 못 믿음) · net(인증서까지 못 감)
+function Test-TlsTrustTo([string]$hostName) {
+    $res = @{ kind = 'net'; issuer = ''; chain = ''; errors = ''; msg = '' }
+    $script:TlsSeenIssuer = ''; $script:TlsSeenChain = ''; $script:TlsSeenErrors = ''; $script:TlsSeenLeaf = $null; $script:TlsSeenCerts = @()
+    $tcp = $null; $ssl = $null
+    try {
+        $tcp = New-Object Net.Sockets.TcpClient
+        $ar = $tcp.BeginConnect($hostName, 443, $null, $null)
+        if (-not $ar.AsyncWaitHandle.WaitOne(10000)) { $res.msg = '10초 안에 연결되지 않음'; return $res }
+        $tcp.EndConnect($ar)
+        $tcp.ReceiveTimeout = 15000; $tcp.SendTimeout = 15000
+        $cb = [Net.Security.RemoteCertificateValidationCallback] {
+            param($o, $cert, $chain, $errors)
+            try { $script:TlsSeenIssuer = [string]$cert.Issuer } catch { }
+            try { $script:TlsSeenChain = (@($chain.ChainStatus | ForEach-Object { [string]$_.Status }) -join ',') } catch { }
+            $script:TlsSeenErrors = [string]$errors
+            try { $script:TlsSeenLeaf = New-Object System.Security.Cryptography.X509Certificates.X509Certificate2($cert) } catch { }
+            try { $script:TlsSeenCerts = @($chain.ChainElements | ForEach-Object { New-Object System.Security.Cryptography.X509Certificates.X509Certificate2($_.Certificate) }) } catch { }
+            return ($errors -eq [Net.Security.SslPolicyErrors]::None)   # OS 판정 그대로
+        }
+        $ssl = New-Object Net.Security.SslStream($tcp.GetStream(), $false, $cb)
+        try {
+            $ssl.AuthenticateAsClient($hostName)
+            $res.kind = 'ok'
+        } catch {
+            $res.msg = [string]$_.Exception.GetBaseException().Message
+            if (-not $script:TlsSeenIssuer) { $res.kind = 'net' }
+            # le-root = 틀린 것은 사슬뿐(이름 불일치 없음)이고 · 서버가 보낸 사슬이 고정한 ISRG Root X1 에 **서명으로** 닿을 때만.
+            #   그 밖은 모두 intercept(아무것도 넣지 않는다). 발급자 글자(O=Let's Encrypt)는 위조할 수 있어 화면 표시에만 쓴다.
+            elseif (($script:TlsSeenErrors -eq 'RemoteCertificateChainErrors') -and (Test-ChainEndsAtIsrgX1 $script:TlsSeenLeaf $script:TlsSeenCerts)) { $res.kind = 'le-root' }
+            else { $res.kind = 'intercept' }
+        }
+    } catch {
+        $res.msg = [string]$_.Exception.GetBaseException().Message
+    } finally {
+        if ($ssl) { try { $ssl.Dispose() } catch { } }
+        if ($tcp) { try { $tcp.Close() } catch { } }
+    }
+    $res.issuer = [string]$script:TlsSeenIssuer; $res.chain = [string]$script:TlsSeenChain; $res.errors = [string]$script:TlsSeenErrors
+    return $res
+}
+# ISRG Root X1 이 들어 있는 저장소 이름들(읽기만)
+#   읽지 못한 저장소는 「unknown:<이름>」으로 돌려준다 — 부르는 쪽은 그것이 하나라도 있으면 넣지 않는다(모름 = 막힘 · 교차 검토 1차 MAJOR).
+function Get-IsrgX1Stores {
+    $out = @()
+    # 중간 인증서 저장소(CA)에 있어도 「이미 있음」으로 보고 넣지 않는다(보수 쪽 · 교차 검토 3차)
+    foreach ($s in @('LocalMachine\Root', 'LocalMachine\AuthRoot', 'CurrentUser\Root', 'CurrentUser\AuthRoot', 'LocalMachine\CA', 'CurrentUser\CA', 'LocalMachine\Disallowed', 'CurrentUser\Disallowed')) {
+        try {
+            if (@(Get-ChildItem ('Cert:\' + $s) -ErrorAction Stop | Where-Object { $_.Thumbprint -eq $IsrgX1Thumb }).Count -gt 0) { $out += $s }
+        } catch { $out += ('unknown:' + $s) }
+    }
+    return $out
+}
+# 정책이 사용자 루트를 막았는가(ProtectedRoots Flags 의 1 = CERT_PROT_ROOT_DISABLE_CURRENT_USER_FLAG) — 막혔으면 넣어도 소용없다
+#   참 = 막힘 또는 읽지 못함(모름 = 막힘) · 거짓 = 키가 없거나 그 비트가 꺼져 있음
+function Test-CuRootPolicyBlocked {
+    $k = 'HKLM:\SOFTWARE\Policies\Microsoft\SystemCertificates\Root\ProtectedRoots'
+    # 키가 「확실히 없음」(ItemNotFound)일 때만 열림 — 접근 거부 등 그 밖의 읽기 실패는 막힘으로 본다(교차 검토 2차 BLOCK · Test-Path 는 거부를 「없음」으로 돌려준다)
+    $p = $null
+    try { $p = Get-ItemProperty -LiteralPath $k -ErrorAction Stop }
+    catch [System.Management.Automation.ItemNotFoundException] { return $false }
+    catch { return $true }
+    try {
+        if ($null -eq $p.Flags) { return $false }
+        return ((([int]$p.Flags) -band 1) -ne 0)
+    } catch { return $true }
+}
+function Get-Sha256Hex([byte[]]$bytes) {
+    $h = [System.Security.Cryptography.SHA256]::Create()
+    try { return ([System.BitConverter]::ToString($h.ComputeHash($bytes)) -replace '-', '').ToLower() } finally { $h.Dispose() }
+}
+# 지문이 맞는 ISRG Root X1 바이트 — 공식 자리에서 받고, 못 받거나 다르면 이 파일 안의 같은 바이트. 둘 다 아니면 $null.
+function Get-IsrgX1Bytes {
+    $b = $null
+    try { $wc = New-Object Net.WebClient; $b = $wc.DownloadData($IsrgX1Url) } catch { $b = $null }
+    if ($b -and ((Get-Sha256Hex $b) -ceq $IsrgX1Sha256)) { Write-Log 'tls-root: X1 bytes from ctldl (sha ok)'; return ,$b }
+    $b = $null
+    try { $b = [Convert]::FromBase64String($IsrgX1B64) } catch { $b = $null }
+    if ($b -and ((Get-Sha256Hex $b) -ceq $IsrgX1Sha256)) { Write-Log 'tls-root: X1 bytes from embedded copy (sha ok)'; return ,$b }
+    return $null
+}
+# 돌려주는 것 = added · declined(사람이 [아니요] · 창 닫음) · mismatch(지문 다름 · 안 넣음) · failed
+function Add-IsrgX1CurrentUser {
+    $bytes = Get-IsrgX1Bytes
+    if ($null -eq $bytes) { return 'mismatch' }
+    $cert = New-Object System.Security.Cryptography.X509Certificates.X509Certificate2(, [byte[]]$bytes)
+    if ($cert.Thumbprint -ne $IsrgX1Thumb) { return 'mismatch' }
+    # 넣기 바로 앞에서 다시 본다(앞 판정과 넣기 사이에 상태가 바뀌었으면 넣지 않는다 · 교차 검토 1차 MAJOR TOCTOU)
+    $now = @(Get-IsrgX1Stores)
+    if (@($now | Where-Object { $_ -like 'unknown:*' -or $_ -like '*Disallowed' }).Count -or @($now).Count -or (Test-CuRootPolicyBlocked)) { Write-Log ('tls-root: recheck refused stores=' + ($now -join ',')); return 'failed' }
+    $st = New-Object System.Security.Cryptography.X509Certificates.X509Store('Root', 'CurrentUser')
+    try {
+        $st.Open([System.Security.Cryptography.X509Certificates.OpenFlags]::ReadWrite)
+        $st.Add($cert)   # 여기서 윈도우 「보안 경고」 창이 뜬다 — 사람이 [예] 를 눌러야 들어간다
+    } catch {
+        Write-Log ('tls-root: add threw - ' + $_.Exception.Message)
+    } finally { $st.Close() }
+    if (@(Get-IsrgX1Stores) -contains 'CurrentUser\Root') { return 'added' }
+    return 'declined'
+}
+# 이번 실행이 넣은 X1 을 되돌린다(넣은 뒤에도 안 될 때 · 윈도우가 삭제 확인 창을 띄울 수 있다)
+function Remove-IsrgX1CurrentUser {
+    $st = New-Object System.Security.Cryptography.X509Certificates.X509Store('Root', 'CurrentUser')
+    try {
+        $st.Open([System.Security.Cryptography.X509Certificates.OpenFlags]::ReadWrite)
+        foreach ($c in @($st.Certificates | Where-Object { $_.Thumbprint -eq $IsrgX1Thumb })) { $st.Remove($c) }
+    } catch { Write-Log ('tls-root: rollback threw - ' + $_.Exception.Message) } finally { $st.Close() }
+    return (-not (@(Get-IsrgX1Stores) -contains 'CurrentUser\Root'))
+}
+# [5/10] 등에서 받기가 「안전 연결 신뢰 실패」로 끝났을 때 부른다. $true = 이제 그 주소를 믿는다(바로 다시 받으면 된다).
+#   $false = 넣지 않았거나 넣어도 안 됨 — 까닭은 화면·기록·환경 보고에 남기고 $TlsRootFixState 에 둔다(부르는 쪽이 코드를 남기고 멈춘다).
+function Repair-LeRootTrust([string]$tag, [string]$hostName) {
+    $t = Test-TlsTrustTo $hostName
+    $stores = @(Get-IsrgX1Stores)
+    Write-Log ('tls-root: probe ' + $hostName + ' kind=' + $t.kind + ' issuer=' + $t.issuer + ' errors=' + $t.errors + ' chain=' + $t.chain + ' x1=' + ($stores -join ','))
+    Add-ReportLines @('', ('## ' + $tag + ' 안전 연결 신뢰 실패 가르기'), ('- 주소: ' + $hostName + ' · 판정: ' + $t.kind), ('- 발급: ' + $t.issuer + ' · 사슬 상태: ' + $t.chain), ('- ISRG Root X1 이 있는 저장소: ' + $(if ($stores.Count) { $stores -join ', ' } else { '없음' })))
+    if ($t.kind -eq 'ok')  { $script:TlsRootFixState = 'ok'; return $true }
+    if ($t.kind -eq 'net') { $script:TlsRootFixState = 'net'; return $false }
+    # 저장소를 못 읽었거나 X1 이 믿지 않음 목록에 있으면 — 사슬 판정(le-root·intercept)과 무관하게 먼저 그 사실로 멈춘다
+    #   (믿지 않음 목록의 X1 은 사슬 확인도 실패시켜 「바꿔치기」로 잘못 불릴 수 있다)
+    if (@($stores | Where-Object { $_ -like 'unknown:*' }).Count) {
+        $script:TlsRootFixState = 'unknown'
+        Say ($tag + ' 이 컴퓨터의 인증서 저장소를 읽지 못해 아무것도 바꾸지 않았습니다.')
+        return $false
+    }
+    if (@($stores | Where-Object { $_ -like '*Disallowed' }).Count) {
+        $script:TlsRootFixState = 'disallowed'
+        Say ($tag + ' 이 컴퓨터는 Let''s Encrypt 뿌리 인증서(ISRG Root X1)를 「믿지 않음」 목록에 넣어 두었습니다 — 바꾸지 않았습니다.')
+        return $false
+    }
+    if ($t.kind -eq 'intercept') {
+        $script:TlsRootFixState = 'intercept'
+        Say ($tag + ' 이 인터넷(또는 보안 프로그램)이 ' + $hostName + ' 와의 안전 연결을 가운데서 다른 인증서로 바꿔 보내고 있습니다.')
+        Say ('     받은 인증서 발급: ' + $t.issuer)
+        Say '     이것은 인증서를 넣어서 풀 일이 아니라 아무것도 넣지 않았습니다.'
+        return $false
+    }
+    # le-root — 서버 사슬이 고정한 ISRG Root X1 에 서명으로 닿는데 이 컴퓨터가 그 사슬을 믿지 못한다
+    if (@($stores | Where-Object { $_ -notlike '*Disallowed' }).Count) {
+        $script:TlsRootFixState = 'present'
+        Say ($tag + ' 이 컴퓨터에 ISRG Root X1 이 이미 있는데도 ' + $hostName + ' 를 믿지 못합니다 (사슬 상태: ' + $t.chain + ').')
+        return $false
+    }
+    if (Test-CuRootPolicyBlocked) {
+        $script:TlsRootFixState = 'policy'
+        Say ($tag + ' 이 컴퓨터에 Let''s Encrypt 뿌리 인증서(ISRG Root X1)가 없고, 관리 정책이 사용자 인증서 추가를 막아 두었습니다.')
+        return $false
+    }
+    if (-not $TlsRootFixEnabled) { $script:TlsRootFixState = 'off'; return $false }
+    Say ($tag + ' 이 컴퓨터에 Let''s Encrypt 의 뿌리 인증서(ISRG Root X1)가 없어 ' + $hostName + ' 를 믿지 못합니다.')
+    Say '     윈도우가 원래 자동으로 받아 오는 공식 인증서입니다. 이 사용자에게만 넣습니다(지문 확인 · 관리자 권한 불필요).'
+    Say '     >>> 곧 「보안 경고」 창이 뜹니다. 이름이 ISRG Root X1 인지 보시고 [예] 를 눌러 주십시오.'
+    Say '         (창이 안 보이면 화면 아래 작업 표시줄에서 깜박이는 것을 눌러 주십시오.)'
+    Send-Progress (Get-CurrentStep) 'info' $null 'tls-root=ask' $null
+    $r = Add-IsrgX1CurrentUser
+    $script:TlsRootFixState = $r
+    Write-Log ('tls-root: add result=' + $r)
+    if ($r -eq 'declined') { Say '     인증서가 들어가지 않았습니다([예] 를 누르지 않으셨거나 창이 닫혔습니다).'; return $false }
+    if ($r -eq 'mismatch') { Say '     인증서 지문이 맞지 않아 넣지 않았습니다.'; return $false }
+    if ($r -ne 'added') { Say '     넣기 직전에 다시 보니 이 컴퓨터 상태가 바뀌어(인증서 저장소·정책) 넣지 않았습니다.'; return $false }
+    Say '     ISRG Root X1 을 이 사용자 인증서 저장소(CurrentUser\Root)에 넣었습니다.'
+    Add-ReportLines @(('- 넣음: ISRG Root X1 → CurrentUser\Root (sha256 ' + $IsrgX1Sha256 + ') · ' + (Get-Date -Format s)))
+    Send-Progress (Get-CurrentStep) 'info' $null 'tls-root=added' $null
+    $t2 = Test-TlsTrustTo $hostName
+    Write-Log ('tls-root: after add ' + $hostName + ' kind=' + $t2.kind)
+    if ($t2.kind -eq 'ok') { Say ('     이제 ' + $hostName + ' 와 안전한 연결이 됩니다 — 이어서 받습니다.'); return $true }
+    $script:TlsRootFixState = 'failed'
+    Say ('     넣은 뒤에도 아직 믿지 못합니다 (사슬 상태: ' + $t2.chain + ') — 이번에 넣은 인증서를 다시 뺍니다(확인 창이 뜨면 [예]).')
+    $rb = Remove-IsrgX1CurrentUser
+    Write-Log ('tls-root: rollback removed=' + $rb)
+    Add-ReportLines @(('- 넣은 뒤에도 안 되어 되돌림: ' + $(if ($rb) { '뺐음' } else { '못 뺐음(남아 있음)' })))
+    return $false
+}
+
 # ── 연결 원인 판별 (3프로브) ──────────────────────────────────────
 # ⛔「서버 사정」 한 문장으로 뭉뚱그리지 않는다 — 백신이 파일을 붙든 것(J-AV)과 섞여 거짓 안내가 된다
 #   (2026-09-09 3호 실기의 교훈). 셋을 갈라 묻고, 셋 다 답하면 「연결은 된다」고 사실대로 말한다.
@@ -634,9 +854,13 @@ function Test-UrlReachable($url) {
         return $true
     } catch {
         # 407 = 가운데 프록시가 로그인을 요구하며 막은 것이다. 목적지가 답한 것이 아니므로 「닿았다」로 세지 않는다.
-        if ((Get-WebErrorStatus $_) -eq 407) { return $false }
+        $st = Get-WebErrorStatus $_
+        $script:ProbeOtherFail += [int]($st -eq 407)   # 0.3.53: 407 = 못 닿은 까닭이 신뢰 아님
+        if ($st -eq 407) { return $false }
         # 상태코드가 딸려 온 예외 = 서버가 답한 것이다(403·404·405 …). 그것은 「닿았다」로 센다.
         try { if ($_.Exception.Response) { return $true } } catch { }
+        # 0.3.53: 못 닿은 까닭을 센다 — 안전 연결 신뢰 실패는 「응답 없음」이 아니다(Get-NetCause 가 trust 로 가른다 · 도움 73K4PQZN)
+        if (Test-CertTrustFailText (Get-ErrorChainText $_.Exception)) { $script:ProbeTrustFail++ } else { $script:ProbeOtherFail++ }
         return $false
     }
 }
@@ -645,10 +869,14 @@ function Test-UrlReachable($url) {
 #   멀쩡한 사람에게 30분 동안 「인터넷이 없습니다」라고 우겼을 것이다. 목적지 둘을 먼저 믿는다.
 function Get-NetCause {
     $ours   = Test-UrlReachable $JarvisSiteUrl
+    $script:ProbeTrustFail = 0; $script:ProbeOtherFail = 0   # 바깥 둘만 센다(우리 주소 결과는 위에서 이미 받았다)
     # 바깥 서버 = 클로드 설치 원 + cys 릴리스 자산(최종 호스트가 다른 곳으로 넘어가므로 자산 주소 자체를 짚는다 · 검토 지적 2026-09-09)
-    $theirs = (Test-UrlReachable $ClaudeInstallUrl) -and (Test-UrlReachable $CysDownloadUrl)
+    $c1 = Test-UrlReachable $ClaudeInstallUrl; $c2 = Test-UrlReachable $CysDownloadUrl   # 0.3.53: 둘 다 잰다(실패 까닭을 둘 다 세려고 · 앞 판은 -and 로 첫 실패에서 멈췄다)
+    $theirs = $c1 -and $c2
     if ($ours -and $theirs)        { return 'fine' }
-    if ($ours -and -not $theirs)   { return 'theirs' }
+    # 0.3.53: 바깥이 안 된 까닭이 **모두** 「이 컴퓨터가 인증서를 못 믿음」이면 그렇게 부른다 — 기다려서 풀리는 일이 아니다.
+    #   하나라도 다른 까닭(못 닿음)이면 종전대로 theirs(기다림) — 섞인 경우를 trust 로 부르면 풀릴 수 있는 기다림을 끊는다.
+    if ($ours -and -not $theirs)   { if (($script:ProbeTrustFail -gt 0) -and ($script:ProbeOtherFail -eq 0)) { return 'trust' }; return 'theirs' }
     if ($theirs -and -not $ours)   { return 'ours' }
     if ((Test-UrlReachable 'https://1.1.1.1') -or (Test-UrlReachable 'https://8.8.8.8')) { return 'unknown' }
     return 'none'
@@ -658,6 +886,7 @@ function Get-NetCauseWords($cause) {
         'none'   { return '인터넷 연결이 없어서' }
         'ours'   { return '우리 서버가 응답하지 않아서' }
         'theirs' { return '설치 파일을 받는 바깥 서버가 응답하지 않아서' }
+        'trust'  { return '이 컴퓨터가 설치 파일 서버의 인증서를 믿지 못해서(서버는 답합니다)' }
         'fine'   { return '연결은 되는데 이 단계가 진행되지 않아서' }
         default  { return '연결 상태를 확인하지 못해서' }
     }
@@ -667,6 +896,7 @@ function Get-NetCauseCode($cause) {
         'none'   { return 'J-NET-01' }
         'ours'   { return 'J-NET-02' }
         'theirs' { return 'J-NET-03' }
+        'trust'  { return 'J-NET-05' }
         default  { return 'J-UNK-00' }
     }
 }
@@ -687,8 +917,17 @@ function Get-NowSec {
 function Wait-ForConnection($Tag, [scriptblock]$Try) {
     $start = Get-NowSec
     $waited = 0
+    $beat = -60
     while ($waited -lt $NetWaitTimeoutSec) {
         $cause = Get-NetCause
+        # 0.3.53(도움 73K4PQZN): 30분 동안 진행 신호가 0건이었다 — 기다리는 동안에도 1분마다 「대기」를 보낸다(원인 이름과 함께)
+        if (($waited - $beat) -ge 60) { $beat = $waited; Send-Progress (Get-CurrentStep) 'wait' ([int]$waited) ('net=' + $cause) $null }
+        if ($cause -eq 'trust') {
+            # 기다려도 풀리지 않는 원인이다 — 30분을 붙들지 않고 사실대로 멈춘다(부르는 쪽 Set-NextStepRerun 이 다음 할 일을 적는다)
+            Say ($Tag + ' ' + (Get-NetCauseWords $cause) + ' 진행할 수 없습니다. 이것은 기다려서 풀리는 일이 아니라 여기서 멈춥니다.')
+            Write-JCode (Get-NetCauseCode $cause) ((Get-NetCauseWords $cause) + ' 진행하지 못했습니다')
+            return $false
+        }
         Say ($Tag + ' 현재 ' + (Get-NetCauseWords $cause) + ' 진행할 수 없습니다. 다시 연결이 되면 이어서 진행하겠습니다.')
         Say '     창을 닫지 말고 기다려 주십시오. 다른 작업을 하셔도 괜찮습니다.'
         Say ('     (' + [int][Math]::Floor($waited / 60) + '분 지남 · 최대 ' + [int]($NetWaitTimeoutSec / 60) + '분 · ' + $NetWaitIntervalSec + '초마다 다시 해 봅니다)')
@@ -747,6 +986,7 @@ $HelpWays = @{
     'J-DL-04'    = @('휴대폰 핫스팟 같은 다른 인터넷으로 연결하신 뒤 다시 실행해 주십시오.')
     'J-DL-07'    = @('클로드를 내려받는 서버에 닿지 못했습니다.', '휴대폰 핫스팟 같은 다른 인터넷으로 연결하신 뒤 다시 실행해 주십시오.', '회사·학교 망이면 그 망이 막아 둔 것일 수 있습니다.')
     'J-DL-08'    = @('인터넷이 잘 되는 곳(공유기 가까이 · 다른 와이파이 · 휴대폰 핫스팟)으로', '옮기신 뒤 다시 실행해 주십시오. 끝난 단계는 건너뜁니다.')
+    'J-NET-05'   = @('이 컴퓨터가 설치 파일 서버의 인증서를 믿지 못했습니다.', '다시 실행하시고 「보안 경고」 창이 뜨면', '이름이 ISRG Root X1 인지 보신 뒤 [예] 를 눌러 주십시오.', '창이 뜨지 않으면 휴대폰 핫스팟 같은 다른 인터넷으로', '연결하신 뒤 다시 실행해 주십시오.')
     'J-NET-04'   = @('휴대폰 핫스팟 같은 다른 인터넷으로 연결하신 뒤 다시 실행해 주십시오.', '회사·학교 컴퓨터라면 전산 담당자께', 'claude.ai 접속이 막혀 있는지 여쭈어 보셔도 됩니다.')
     'J-APP-02'   = @('컴퓨터를 한 번 다시 시작하신 뒤 다시 실행해 주십시오.')
     # 1.1.8 U5: 새 판 바꾸기 기다림 — 두 번째에도 같으면 더 기다리기(01) · 다시 켜기(02) · 03 은 기다려도 안 풀려 곧바로 담당자($HelpDirectCodes)
@@ -2265,7 +2505,11 @@ function Start-ClaudeDirectDownload($url, $dl, $errFile) {
            "try { Invoke-WebRequest -Uri '$u' -OutFile '$o' -UseBasicParsing -TimeoutSec 900 -ErrorAction Stop; exit 0 } " +
            "catch { try { Set-Content -LiteralPath '$e' -Value `$_.Exception.Message -Encoding UTF8 } catch { }; exit 1 }"
     #   명령은 큰따옴표로 감싼 한 인자로 넘긴다(배열로 넘기면 5.1 이 공백에서 나눴다 다시 이어 경로 속 연속 공백이 하나로 준다 · 명령 안에 큰따옴표는 없다).
-    return (Start-Process -FilePath $psExe -NoNewWindow -PassThru -ErrorAction Stop -ArgumentList ('-NoProfile -Command "' + $cmd + '"'))
+    $p = Start-Process -FilePath $psExe -NoNewWindow -PassThru -ErrorAction Stop -ArgumentList ('-NoProfile -Command "' + $cmd + '"')
+    # 0.3.53: 5.1 은 Handle 을 한 번도 안 읽은 프로세스의 ExitCode 를 비워 둔다(로그인 창 3419행과 같은 함정) — 러너에서 293MB 를 3초에 받고도
+    #   「종료 코드 읽지 못함」으로 실패 처리됐다(tls-trust-1216 claude-direct). 띄운 즉시 Handle 을 읽어 둔다.
+    try { [void]$p.Handle } catch { }
+    return $p
 }
 function Receive-ClaudeDirectFile($url, $dl, $errFile, $size) {
     # 돌려주는 것 = 'ok' 받았다 · 'held' 백신이 붙든 파일을 못 치웠다 · 그 밖의 글 = 못 받은 까닭
@@ -2568,9 +2812,20 @@ function Step-InstallClaude {
     [void]$p.WaitForExit()
     $installRc = $p.ExitCode
     $rcShown = if ($null -eq $installRc) { '읽지 못함' } else { [string]$installRc }
+    # 0.3.53(도움 K3JSZXRF 12-16): claude.ai 와 안전 연결만 못 맺었으면(그 기기 = Let's Encrypt 뿌리 인증서 없음) 멈추기 전에
+    #   같은 공식 파일을 클로드의 다른 공식 자리(downloads.claude.ai · Google 인증서)에서 직접 받아 확인값 대조 뒤 이어 간다.
+    #   그날 사람 손으로 통한 길(bootstrap.ps1 를 그 자리에서 받기)과 같은 자리다. 실패하면 아래 종전 J-NET-04 갈래 그대로.
+    $directTrust = $false
+    if ((-not $direct) -and (-not (Test-Path -LiteralPath (Join-Path $env:USERPROFILE '.local\bin\claude.exe'))) -and (Test-ClaudeTlsTrustFail)) {
+        Write-Log ('J-NET-04 pre: tls-trust probe=' + $script:InstallUrlProbe + ' -> install direct')
+        Say '[2/10] 이 인터넷에서 claude.ai 와 안전한 연결을 맺지 못했습니다 — 같은 공식 파일을 클로드의 다른 공식 자리(downloads.claude.ai)에서 직접 받아 이어 갑니다(확인값 대조).'
+        $directTrust = (@(Install-ClaudeDirect)[-1] -eq $true)
+        Write-Log ('J-NET-04 pre: install direct result=' + $directTrust)
+        if ($directTrust) { $direct = $true }
+    }
     if ($direct) {
         # 직접 받은 파일이 판본을 답했다 — 멈춘 공식 설치기는 우리가 껐으므로 그 종료 코드는 판정에 쓰지 않는다
-        $rcShown = '공식 설치기는 멈춤 · 직접 받은 파일'
+        $rcShown = $(if ($directTrust) { '공식 설치기는 claude.ai 안전 연결 실패 · 직접 받은 파일' } else { '공식 설치기는 멈춤 · 직접 받은 파일' })
     } elseif ($null -eq $installRc) {
         Say '[2/10] 설치기가 끝났는데 종료 코드를 읽지 못했습니다 — 숫자 대신 클로드 명령이 답하는지로 판정합니다.'
     } elseif ($installRc -ne 0) {
@@ -3938,20 +4193,56 @@ function Step-DownloadCys {
                 Set-NextStepRerun '회사·학교 망이면 망 담당자에게 프록시 설정을 문의해 주십시오. 프록시를 거치지 않는 망에 연결하신 뒤 아래 「다시 하시는 법」대로 다시 실행하셔도 됩니다.'
                 return 5
             }
-            # 두 번 해 보고 포기하지 않는다. 연결이 돌아오면 이어간다(같은 자리·같은 문장).
-            # ⚠다시 해 보는 명령에도 상한이 있어야 한다 — Invoke-WebRequest 의 기본 상한은 **무한**이라
-            #   응답 없는 연결에 매달리면 30분 상한이 있는 바깥 고리로 돌아오지 못한다
-            #   (검토 지적 채택 2026-09-09).
-            $again = Wait-ForConnection '[5/10]' {
-                try {
-                    $ProgressPreference = 'SilentlyContinue'
-                    Invoke-WebRequest -Uri $CysDownloadUrl -OutFile $dst -UseBasicParsing -TimeoutSec 900 -ErrorAction Stop
-                    return $true
-                } catch { return $false }
+            # 0.3.53(도움 K3JSZXRF·73K4PQZN): 받기가 「안전 연결 신뢰 실패」로 끝났으면 기다리지 않는다 — 원인을 가르고
+            #   [le-root](Let's Encrypt 뿌리 인증서 없음)이면 그 인증서를 사람 승인(윈도우 보안 경고 [예])으로 이 사용자에게 넣고 곧바로 다시 받는다.
+            $okNow = $false; $needWait = $true
+            if (Test-CertTrustFailText (Get-ErrorChainText $_.Exception)) {
+                $dlHost = 'release-assets.githubusercontent.com'   # github 자산 받기가 넘어가는 자리(최종 호스트 · 맥 실측 2026-12-16 = Let's Encrypt YR2)
+                if ((Test-TlsTrustTo 'github.com').kind -ne 'ok') { $dlHost = 'github.com' }   # 첫 자리(github.com · Sectigo)부터 못 믿으면 그쪽을 가른다
+                $fixed = Repair-LeRootTrust '[5/10]' $dlHost
+                $retryNonTrust = $false
+                if ($fixed) {
+                    try {
+                        $ProgressPreference = 'SilentlyContinue'
+                        Invoke-WebRequest -Uri $CysDownloadUrl -OutFile $dst -UseBasicParsing -TimeoutSec 900 -ErrorAction Stop
+                        $okNow = $true
+                    } catch {
+                        Say "[5/10] 다시 받지 못했습니다: $($_.Exception.Message)"
+                        # 다시 받기가 신뢰 말고 다른 까닭(끊김·시간 초과 등)으로 실패했으면 J-NET-05 로 부르지 않고 종전 기다림 길로 보낸다(교차 검토 1차 MAJOR)
+                        if (-not (Test-CertTrustFailText (Get-ErrorChainText $_.Exception))) { $retryNonTrust = $true }
+                    }
+                }
+                if ($okNow) { $needWait = $false }
+                elseif (-not $retryNonTrust) {
+                    if (Test-Path $dst) { Remove-Item $dst -Force -ErrorAction SilentlyContinue }
+                    Write-Log ('J-NET-05 by: tls-trust state=' + $script:TlsRootFixState)
+                    Write-JCode 'J-NET-05' '이 컴퓨터가 설치 파일 서버의 인증서를 믿지 못해 받지 못했습니다'
+                    switch ($script:TlsRootFixState) {
+                        'intercept' { Set-NextStepRerun '이 인터넷(또는 보안 프로그램)이 안전 연결을 바꿔치기합니다. 휴대폰 핫스팟 같은 다른 인터넷으로 연결하신 뒤 아래 「다시 하시는 법」대로 다시 실행해 주십시오.' }
+                        'declined'  { Set-NextStepRerun '아래 「다시 하시는 법」대로 다시 실행하시고, 「보안 경고」 창이 뜨면 이름이 ISRG Root X1 인지 보신 뒤 [예] 를 눌러 주십시오.' }
+                        'net'       { Set-NextStepRerun '연결이 된 뒤 아래 「다시 하시는 법」대로 다시 실행해 주십시오. 회사·학교 망이면 휴대폰 핫스팟으로 해 보셔도 됩니다.' }
+                        default     { Set-NextStepRerun '이 화면을 사진으로 보내 주십시오. 이 컴퓨터의 인증서 설정을 확인해야 합니다. 휴대폰 핫스팟으로 바꿔도 같으면 담당자에게 연락해 주십시오.' }
+                    }
+                    $script:ShowRerun = $true
+                    return 5
+                }
             }
-            if (-not $again) {
-                Set-NextStepRerun '연결이 된 뒤 아래 「다시 하시는 법」대로 다시 실행해 주십시오. 받은 데까지는 건너뛰고 이어서 갑니다.'
-                return 5
+            if ($needWait) {
+                # 두 번 해 보고 포기하지 않는다. 연결이 돌아오면 이어간다(같은 자리·같은 문장).
+                # ⚠다시 해 보는 명령에도 상한이 있어야 한다 — Invoke-WebRequest 의 기본 상한은 **무한**이라
+                #   응답 없는 연결에 매달리면 30분 상한이 있는 바깥 고리로 돌아오지 못한다
+                #   (검토 지적 채택 2026-09-09).
+                $again = Wait-ForConnection '[5/10]' {
+                    try {
+                        $ProgressPreference = 'SilentlyContinue'
+                        Invoke-WebRequest -Uri $CysDownloadUrl -OutFile $dst -UseBasicParsing -TimeoutSec 900 -ErrorAction Stop
+                        return $true
+                    } catch { return $false }
+                }
+                if (-not $again) {
+                    Set-NextStepRerun '연결이 된 뒤 아래 「다시 하시는 법」대로 다시 실행해 주십시오. 받은 데까지는 건너뛰고 이어서 갑니다.'
+                    return 5
+                }
             }
             # 회복 뒤 받은 파일은 아래 검증으로 **그대로 넘긴다** — 여기서 continue 하면 다음 회차가 그 파일을 지운다(검토 지적 2026-09-09).
         } finally {
@@ -5980,7 +6271,7 @@ function Step-Fleet {
 #   글자 칸은 `\z` 로 끝을 못박아 다시 만든다. 이름·글자·판본 비교는 대소문자를 가르는 -ceq·-cmatch·-ccontains 만 쓴다.
 # ⚠PowerShell 은 `'true' -eq $true` 를 참으로 본다 ⇒ 칸마다 **형(type)을 먼저** 본다.
 # ⚠이 절은 맥에서 PowerShell 없이 **정적 검사 + 맥판과의 대조**로만 증명했다 — 윈도우 실기가 필요한 축은 내부 문서.
-$InstallerVersion       = '0.3.52'   # 보고의 installer_version · $BootstrapVersion 은 화면 머리글 용도 그대로(보내지 않는다)
+$InstallerVersion       = '0.3.53'   # 보고의 installer_version · $BootstrapVersion 은 화면 머리글 용도 그대로(보내지 않는다)
 # 0.3.36: JARVIS_HELP_API_URL = CI·흉내가 도움 보고를 로컬로 돌리는 손잡이(맥 짝 · 사람이 쓰는 길이 아니다 · 없으면 종전 주소 — tests/help-url-lever.sh).
 $HelpApiUrl             = if ($env:JARVIS_HELP_API_URL) { [string]$env:JARVIS_HELP_API_URL } else { 'https://jarvis-install.godmeyou.kr' }
 # 🔴0.3.36(이종 검토): 시험용 함수 묶음은 도움 보고(/api/help)·닫기도 라이브로 못 보낸다(맥 HELP_API_URL 짝) — 가짜 서버는 읽은 뒤 덮어쓴다.

@@ -265,6 +265,11 @@ T = [
  ('10/10 end(감싸개)',    r"Send-Progress '10/10' 'end' \(\[int\]\$fleetSwAll",        s_rx('10/10', 'end', 'rc='), 1),
  ('10/10 end(선점 앱)',   r"'10/10' 'end' .*'awaken:app-'",                           s_rx('10/10', 'end', 'awaken:app-'), 1),
  ('9/10 info app-launch(윈 전용 · 맥에 관리자 창 갈래 없음 · 0.3.50)', r"Send-Progress '9/10' 'info' \$null \('app-launch plan='", None, 0),
+ # 0.3.53(도움 73K4PQZN · 30분 대기 중 진행 신호 0건) — 연결 대기 고리가 1분마다 대기를 보낸다(원인 이름 net=) · 맥 짝 = wait_for_connection.
+ ('연결 대기 wait net=',  r"Send-Progress \(Get-CurrentStep\) 'wait' \(\[int\]\$waited\) \('net=' \+ \$cause\)", s_rx(None, 'wait', 'net='), 1),
+ # 0.3.53 — [5/10] 신뢰 실패에서 ISRG Root X1 넣기를 물었다/넣었다(윈 전용 · 맥은 넣기 갈래 없음 = 시스템 루트에 이미 있음) — sh 정규식 None.
+ ('tls-root=ask(윈 전용)',   r"'info' \$null 'tls-root=ask'",   None, 0),
+ ('tls-root=added(윈 전용)', r"'info' \$null 'tls-root=added'", None, 0),
  ('5~8/10 start(반복)',   r"Send-Progress \$st\.Step 'start'",                        None, 0),
  ('5~8/10 end(반복)',     r"Send-Progress \$st\.Step 'end'",                          None, 0),
 ]
@@ -287,12 +292,12 @@ for ev in ('start', 'end'):
     if not (lit or var): bad.append('sh 없음: 5~8/10 %s(반복 변수 또는 단계 넷)' % ev)
 extra = [P[i].strip()[:80] for i in range(len(P)) if i not in used]
 if extra: bad.append('표에 없는 ps1 부르는 자리 %d: %s' % (len(extra), ' | '.join(extra[:3])))
-if len(P) != 40: bad.append('ps1 부르는 자리 %d줄(표 = 40 · 0.3.35 F10 에서 32→34 · r2 F3 윈 짝 34→35 · 0.3.38 윈 직접 받기 대기 35→36 · 1.1.8 U5 윈 롤백 자산 36→38 · 사람 중단 표식 38→39 · 0.3.50 앱 창 판정 info 39→40)' % len(P))
+if len(P) != 43: bad.append('ps1 부르는 자리 %d줄(표 = 43 · 0.3.35 F10 에서 32→34 · r2 F3 윈 짝 34→35 · 0.3.38 윈 직접 받기 대기 35→36 · 1.1.8 U5 윈 롤백 자산 36→38 · 사람 중단 표식 38→39 · 0.3.50 앱 창 판정 info 39→40 · 0.3.53 연결 대기 wait·tls-root 둘 40→43)' % len(P))
 print('ps1 부르는 자리 %d줄 · sh 부르는 자리 %d줄 · 문제 %d' % (len(P), len(S), len(bad)))
 for b in bad[:14]: print('  - ' + b)
 sys.exit(1 if bad else 0)
 PYEOF
-  ck "[맥동등 전송] ps1 진행 전송 40자리(윈 전용 4 · 단계 변수 4줄 × 5~8 넷 전개 시 51건)가 sh 에 전건 있다(윈 전용은 사유 행)(표 대조 · 표에 없는 ps1 자리도 붉음)" $? "$(head -8 "${TMPDIR:-/tmp}/mp-tx.$$" | tr '\n' '|' | cut -c1-420)"
+  ck "[맥동등 전송] ps1 진행 전송 43자리(윈 전용 6 · 단계 변수 4줄 × 5~8 넷 전개 시 51건)가 sh 에 전건 있다(윈 전용은 사유 행)(표 대조 · 표에 없는 ps1 자리도 붉음)" $? "$(head -8 "${TMPDIR:-/tmp}/mp-tx.$$" | tr '\n' '|' | cut -c1-420)"
   rm -f "${TMPDIR:-/tmp}/mp-tx.$$"
   # 레버 — JARVIS_NO_PROGRESS=1 이면 한 바이트도 안 나간다 · 대조군(레버 끔)에서는 실제로 보내려 한다(레버 축이 비어 있지 않다는 증명)
   #   ⚠이 파일 머리의 export JARVIS_NO_PROGRESS=1 이 대조군까지 눈멀게 하지 않도록 대조군은 env -u 로 뺀다
@@ -3066,8 +3071,8 @@ for f in "$PS" "$RESET" "$REIN_PS"; do
   codegrep "$f" '1\) ⊞ 윈도우 키\(키보드 왼쪽 아래, Ctrl과 Alt 사이\)를 누르고 powershell' && no_code "$f" '시작 단추를 누르고'; rc=$?
   ck "[v0317] 다시 하시는 법 첫 줄은 윈도우 키(사이트와 같은 말) · $(basename "$f")" "$rc" "(${GREP_WHY})"
 done
-codegrep "$PS" "^\\\$InstallerVersion *= '0\.3\.52'" && codegrep "$SH" '^INSTALLER_VERSION="0\.3\.52"'
-ck "[v0322] 판본 0.3.52(두 설치기 · 한 릴리스 = 한 판번)" $? "보고의 판본이 갈린다"
+codegrep "$PS" "^\\\$InstallerVersion *= '0\.3\.53'" && codegrep "$SH" '^INSTALLER_VERSION="0\.3\.53"'
+ck "[v0322] 판본 0.3.53(두 설치기 · 한 릴리스 = 한 판번)" $? "보고의 판본이 갈린다"
 # 확인 명령 한 번에도 상한 — 없으면 벤더 도구가 멈추는 순간 20분 상한까지 함께 멈춘다(외부 검토 1차 지적 채택).
 awk '/^function Get-LoginStatusText/{f=1}
      f&&/Start-Process -FilePath \$exe -ArgumentList .auth.,.status. .*-RedirectStandardOutput/{s=1}
